@@ -1,0 +1,28 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+dist/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Uploaded files
+backend/uploads/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
