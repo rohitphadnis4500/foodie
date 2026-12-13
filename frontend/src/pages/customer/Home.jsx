@@ -1,281 +1,311 @@
-
-import { useState, useEffect } from 'react'
+import { Link } from "react-router-dom";
 
 import {
+  ArrowRight,
   UtensilsCrossed,
-  Monitor,
-  Server,
-  Database,
-  RefreshCw,
-  CheckCircle,
-  XCircle
-} from 'lucide-react'
+  Truck,
+  Clock3,
+  ShieldCheck,
+  ChefHat,
+  Flame,
+} from "lucide-react";
 
-import api from '../../services/api'
+import useAuth from "../../hooks/useAuth";
 
+const features = [
+  {
+    icon: ChefHat,
+    title: "Freshly Prepared",
+    description: "Delicious meals prepared with care and fresh ingredients.",
+  },
+  {
+    icon: Truck,
+    title: "Doorstep Delivery",
+    description: "Enjoy your favourite meals from the comfort of your home.",
+  },
+  {
+    icon: Clock3,
+    title: "Easy Ordering",
+    description: "Discover, select and order your food in just a few clicks.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Secure Experience",
+    description: "Protected accounts and a simple ordering experience.",
+  },
+];
 
-function Home() {
+export default function Home() {
 
-  const [backendStatus, setBackendStatus] =
-    useState('checking')
+  const { user } = useAuth();
 
-  const [databaseStatus, setDatabaseStatus] =
-    useState('checking')
-
-  const [message, setMessage] =
-    useState('Checking system connection...')
-
-  const [loading, setLoading] =
-    useState(true)
-
-
-  const checkConnection = async () => {
-
-    setLoading(true)
-    setBackendStatus('checking')
-    setDatabaseStatus('checking')
-
-    try {
-
-      const response = await api.get('/health')
-
-      setBackendStatus(response.data.backend)
-      setDatabaseStatus(response.data.database)
-      setMessage(response.data.message)
-
-    } catch (error) {
-
-      if (error.response) {
-
-        setBackendStatus('connected')
-
-        setDatabaseStatus(
-          error.response.data?.database || 'unknown'
-        )
-
-        setMessage(
-          error.response.data?.message ||
-          'Backend returned an error'
-        )
-
-      } else {
-
-        setBackendStatus('disconnected')
-        setDatabaseStatus('unknown')
-        setMessage('Unable to connect to Flask backend')
-
-      }
-
-      console.error('Connection error:', error)
-
-    } finally {
-
-      setLoading(false)
-
-    }
-
-  }
-
-
-  useEffect(() => {
-
-    checkConnection()
-
-  }, [])
-
-
-  const StatusCard = ({ title, status, Icon }) => {
-
-    return (
-
-      <div className="bg-white rounded-2xl p-6
-                      shadow-sm border border-orange-100">
-
-        <Icon size={32} className="text-orange-500 mb-4" />
-
-        <h2 className="text-lg font-semibold mb-3">
-          {title}
-        </h2>
-
-        <div className="flex items-center gap-2">
-
-          {status === 'connected' ? (
-
-            <>
-              <CheckCircle
-                size={20}
-                className="text-green-600"
-              />
-
-              <span className="text-green-600 font-medium">
-                Connected
-              </span>
-            </>
-
-          ) : status === 'checking' ? (
-
-            <span className="text-orange-500">
-              Checking...
-            </span>
-
-          ) : status === 'unknown' ? (
-
-            <span className="text-gray-500">
-              Unknown
-            </span>
-
-          ) : (
-
-            <>
-              <XCircle
-                size={20}
-                className="text-red-500"
-              />
-
-              <span className="text-red-500 font-medium">
-                Disconnected
-              </span>
-            </>
-
-          )}
-
-        </div>
-
-      </div>
-
-    )
-
-  }
-
+  const dashboardPath =
+    user?.role === "admin"
+      ? "/admin/dashboard"
+      : "/dashboard";
 
   return (
+    <div className="bg-[#fffaf5] overflow-hidden">
 
-    <div className="min-h-screen bg-orange-50">
+      {/* Hero Section */}
 
-      {/* Navigation Bar */}
+      <section className="relative max-w-7xl mx-auto px-6 py-16 lg:py-24 grid lg:grid-cols-2 gap-14 items-center">
 
-      <nav className="bg-white shadow-sm px-8 py-5">
+        <div className="animate-fade-up">
 
-        <div className="max-w-6xl mx-auto
-                        flex items-center gap-3">
+          <div className="inline-flex items-center gap-2 bg-orange-100 text-orange-700 rounded-full px-4 py-2 text-sm font-bold">
 
-          <UtensilsCrossed
-            size={32}
-            className="text-orange-500"
-          />
+            <Flame size={17} />
 
-          <h1 className="text-2xl font-bold text-orange-600">
-            Foodie
-          </h1>
+            YOUR NEXT DELICIOUS MEAL
 
-        </div>
+          </div>
 
-      </nav>
+          <h1 className="text-5xl md:text-7xl font-extrabold leading-[1.08] mt-7 tracking-tight">
 
+            Great food.
 
-      {/* Main Section */}
+            <span className="block text-orange-500">
+              Great mood.
+            </span>
 
-      <main className="max-w-5xl mx-auto px-6 py-20">
-
-        <div className="text-center mb-12">
-
-          <p className="text-orange-600 font-semibold mb-3">
-            ONLINE FOOD ORDERING SYSTEM
-          </p>
-
-          <h1 className="text-4xl md:text-5xl
-                         font-bold text-gray-900 mb-4">
-
-            Welcome to Foodie
+            Delivered.
 
           </h1>
 
-          <p className="text-gray-500 text-lg">
+          <p className="text-slate-500 text-lg leading-relaxed mt-6 max-w-lg">
 
-            Delicious food, delivered to your doorstep.
+            From comforting classics to irresistible favourites,
+            discover delicious food and enjoy every bite
+            without leaving your home.
 
           </p>
 
+          <div className="flex flex-wrap gap-4 mt-9">
+
+            <Link
+              to={user ? dashboardPath : "/register"}
+              className="inline-flex items-center gap-3 bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-2xl font-bold shadow-xl shadow-orange-200 transition hover:-translate-y-1"
+            >
+
+              {user ? "Go to Dashboard" : "Get Started"}
+
+              <ArrowRight size={21} />
+
+            </Link>
+
+            {!user && (
+              <Link
+                to="/login"
+                className="px-8 py-4 rounded-2xl border border-orange-200 bg-white font-bold hover:bg-orange-50 transition"
+              >
+                Customer Login
+              </Link>
+            )}
+
+          </div>
+
+          <div className="flex flex-wrap gap-6 mt-10 text-sm text-slate-500">
+
+            <span className="flex items-center gap-2">
+              <ShieldCheck className="text-orange-500" size={18} />
+              Secure accounts
+            </span>
+
+            <span className="flex items-center gap-2">
+              <UtensilsCrossed className="text-orange-500" size={18} />
+              Delicious meals
+            </span>
+
+          </div>
+
         </div>
 
+        {/* Hero Image */}
 
-        {/* System Status */}
+        <div className="relative animate-fade-up">
 
-        <div className="grid grid-cols-1 md:grid-cols-3
-                        gap-6 mb-8">
+          <div className="absolute inset-8 bg-orange-200 rounded-full blur-3xl opacity-60" />
 
-          <StatusCard
-            title="React Frontend"
-            status="connected"
-            Icon={Monitor}
-          />
+          <div className="relative rounded-[40px] overflow-hidden shadow-2xl h-[420px] lg:h-[520px]">
 
-          <StatusCard
-            title="Flask Backend"
-            status={backendStatus}
-            Icon={Server}
-          />
-
-          <StatusCard
-            title="MySQL Database"
-            status={databaseStatus}
-            Icon={Database}
-          />
-
-        </div>
-
-
-        {/* Connection Message */}
-
-        <div className="bg-white rounded-2xl p-8
-                        border border-orange-100 text-center">
-
-          <h2 className="text-xl font-semibold mb-3">
-            System Connection Status
-          </h2>
-
-          <p className="text-gray-600 mb-6">
-            {message}
-          </p>
-
-          <button
-
-            onClick={checkConnection}
-
-            disabled={loading}
-
-            className="bg-orange-500 hover:bg-orange-600
-                       disabled:opacity-50 text-white
-                       px-6 py-3 rounded-xl
-                       inline-flex items-center gap-2"
-
-          >
-
-            <RefreshCw
-              size={18}
-              className={loading ? 'animate-spin' : ''}
+            <img
+              src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=85"
+              alt="Fresh and delicious food bowl"
+              className="w-full h-full object-cover"
             />
 
-            {loading ? 'Checking...' : 'Check Connection'}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
-          </button>
+            <div className="absolute bottom-8 left-8 text-white">
+
+              <p className="text-sm uppercase tracking-widest">
+                Made with care
+              </p>
+
+              <h2 className="text-3xl font-bold mt-2">
+                Happiness in every bite.
+              </h2>
+
+            </div>
+
+          </div>
+
+          <div className="absolute -bottom-5 -left-3 md:-left-8 bg-white rounded-2xl shadow-xl p-5 flex items-center gap-4 animate-floating">
+
+            <div className="bg-orange-100 text-orange-600 p-3 rounded-xl">
+              <ChefHat size={30} />
+            </div>
+
+            <div>
+              <p className="font-bold">Fresh & Delicious</p>
+              <p className="text-sm text-slate-500">
+                Prepared with care
+              </p>
+            </div>
+
+          </div>
 
         </div>
 
+      </section>
 
-        <p className="text-center text-gray-400 mt-10 text-sm">
+      {/* Features Section */}
 
-          Phase 1 — Project Setup and Database Connectivity
+      <section className="bg-white py-20">
 
-        </p>
+        <div className="max-w-7xl mx-auto px-6">
 
-      </main>
+          <div className="text-center mb-12">
+
+            <p className="text-orange-500 font-bold uppercase tracking-widest text-sm">
+              The Foodie Experience
+            </p>
+
+            <h2 className="text-4xl md:text-5xl font-extrabold mt-4">
+              Good food, made simple.
+            </h2>
+
+            <p className="text-slate-500 mt-4">
+              Everything you need for a delightful food ordering experience.
+            </p>
+
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+            {features.map((feature) => {
+
+              const Icon = feature.icon;
+
+              return (
+                <div
+                  key={feature.title}
+                  className="group border border-orange-100 bg-[#fffaf5] p-7 rounded-3xl hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+                >
+
+                  <div className="bg-orange-100 text-orange-600 w-16 h-16 rounded-2xl flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition">
+
+                    <Icon size={30} />
+
+                  </div>
+
+                  <h3 className="text-xl font-bold mt-6">
+                    {feature.title}
+                  </h3>
+
+                  <p className="text-slate-500 leading-relaxed mt-3">
+                    {feature.description}
+                  </p>
+
+                </div>
+              );
+
+            })}
+
+          </div>
+
+        </div>
+
+      </section>
+
+      {/* Call To Action */}
+
+      <section className="max-w-7xl mx-auto px-6 py-20">
+
+        <div className="bg-gradient-to-br from-orange-500 to-red-500 rounded-[36px] p-10 md:p-16 text-white text-center">
+
+          <h2 className="text-4xl md:text-5xl font-extrabold">
+            Hungry already?
+          </h2>
+
+          <p className="text-orange-100 mt-4 text-lg">
+            Your next favourite meal is waiting for you.
+          </p>
+
+          <Link
+            to={user ? dashboardPath : "/register"}
+            className="inline-flex items-center gap-3 bg-white text-orange-600 rounded-2xl px-8 py-4 font-bold mt-8 hover:scale-105 transition"
+          >
+
+            {user ? "Explore Dashboard" : "Join Foodie"}
+
+            <ArrowRight size={20} />
+
+          </Link>
+
+        </div>
+
+      </section>
+
+      {/* Footer */}
+
+      <footer className="bg-slate-950 text-white">
+
+        <div className="max-w-7xl mx-auto px-6 py-12 flex flex-wrap justify-between items-center gap-8">
+
+          <div>
+
+            <div className="flex items-center gap-3 text-3xl font-bold">
+
+              <UtensilsCrossed className="text-orange-500" />
+
+              Foodie
+
+            </div>
+
+            <p className="text-slate-400 mt-3">
+              Great food. Great moments.
+            </p>
+
+          </div>
+
+          <div className="flex flex-wrap gap-6 text-slate-300">
+
+            <Link to="/" className="hover:text-orange-400">
+              Home
+            </Link>
+
+            <Link to="/login" className="hover:text-orange-400">
+              Customer Login
+            </Link>
+
+            <Link to="/admin/login" className="hover:text-orange-400">
+              Admin Portal
+            </Link>
+
+          </div>
+
+        </div>
+
+        <div className="border-t border-slate-800 py-5 text-center text-slate-500 text-sm">
+
+          © {new Date().getFullYear()} Foodie. All rights reserved.
+
+        </div>
+
+      </footer>
 
     </div>
-
-  )
-
+  );
 }
-
-
-export default Home

@@ -1,24 +1,28 @@
-
 from flask import Flask, jsonify
+
 from flask_cors import CORS
+
 from flask_jwt_extended import JWTManager
 
 from config.config import Config
+
 from config.db import test_db_connection
+
+from routes.auth_routes import auth_bp, admin_bp
 
 
 def create_app():
 
     app = Flask(__name__)
 
-    # Load application configuration
     app.config.from_object(Config)
 
-    # Ensure JWT secret is configured
     if not app.config.get("JWT_SECRET_KEY"):
-        raise RuntimeError("JWT_SECRET_KEY is not configured")
 
-    # Enable frontend-backend communication
+        raise RuntimeError(
+            "JWT_SECRET_KEY is missing from .env"
+        )
+
     CORS(
         app,
         resources={
@@ -28,41 +32,69 @@ def create_app():
         }
     )
 
-    # Initialize JWT authentication
-    JWTManager(app)
+    jwt = JWTManager(app)
 
+    # Register blueprints
 
-    # Root Route
-    @app.route("/", methods=["GET"])
-    def home():
+    app.register_blueprint(auth_bp)
 
-        return jsonify({
-            "success": True,
-            "message": "Welcome to Foodie Backend"
-        }), 200
+    app.register_blueprint(admin_bp)
 
+    # JWT error handlers
 
-    # Health Check API
-    @app.route("/api/health", methods=["GET"])
-    def health_check():
-
-        database_connected = test_db_connection()
-
-        if database_connected:
-
-            return jsonify({
-                "success": True,
-                "message": "Flask and MySQL connected successfully",
-                "backend": "connected",
-                "database": "connected"
-            }), 200
+    @jwt.unauthorized_loader
+    def missing_token(reason):
 
         return jsonify({
             "success": False,
-            "message": "Database connection failed",
-            "backend": "connected",
-            "database": "disconnected"
-        }), 503
+            "message": "Authentication required"
+        }), 401
 
+    @jwt.invalid_token_loader
+    def invalid_token(reason):
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid authentication token"
+        }), 401
+
+    @jwt.expired_token_loader
+    def expired_token(jwt_header, jwt_payload):
+
+        return jsonify({
+            "success": False,
+            "message": "Authentication token expired"
+        }), 401
+
+    # Home route
+
+    @app.route("/")
+    def home():
+
+        return jsonify({
+            "message": "Foodie Flask API is running"
+        })
+
+    # Health check
+
+    @app.route("/api/health", methods=["GET"])
+    def health():
+
+        database_connected = test_db_connection()
+
+        return jsonify({
+            "success": database_connected,
+            "backend": "connected",
+            "database": (
+                "connected"
+                if database_connected
+                else "disconnected"
+            ),
+            "message": (
+                "Flask and MySQL connected successfully"
+                if database_connected
+                else "Database connection failed"
+            )
+        }), 200 if database_connected else 503
 
     return app
